@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spam Mail Detector</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 500px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 16px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      animation: fade-in 1s ease;
+    }
+    h1 { margin-bottom: 10px; font-size: 28px; }
+    .subtitle { font-size: 14px; margin-bottom: 20px; opacity: 0.8; }
+    .form-box { display: flex; flex-direction: column; gap: 12px; }
+    textarea {
+      resize: none; height: 150px; border-radius: 10px;
+      border: none; padding: 12px; font-size: 14px; outline: none;
+      font-family: inherit;
+    }
+    button {
+      padding: 12px; border: none; border-radius: 10px;
+      background: linear-gradient(90deg, #6dd5ed, #2193b0);
+      color: white; font-weight: bold; font-size: 16px; cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease;
+    }
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(90deg, #2193b0, #6dd5ed);
+    }
+    .result {
+      margin-top: 20px; padding: 15px; border-radius: 10px;
+      font-size: 18px; font-weight: bold; animation: fade-in 0.6s ease;
+      position: relative;
+    }
+    .result.spam { background: rgba(255, 50, 50, 0.9); }
+    .result.ham { background: rgba(50, 200, 100, 0.9); }
+    .timer {
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+    .fade-out { animation: fade-out 1s forwards; }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade-out {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📧 Spam Mail Detector</h1>
+    <p class="subtitle">Check if your email is spam or safe.</p>
+
+    <div class="form-box">
+      <textarea id="message" placeholder="Type or paste your email here..."></textarea>
+      <button onclick="checkMessage()">🔍 Check</button>
+    </div>
+
+    <div id="result-box"></div>
+  </div>
+
+  <script>
+    let countdownInterval;
+
+    function checkMessage() {
+      clearInterval(countdownInterval); // Clear any previous countdown
+
+      const msg = document.getElementById("message").value.trim();
+      const resultBox = document.getElementById("result-box");
+
+      if (!msg) {
+        resultBox.innerHTML = `<div class="result" style="background:rgba(255,255,0,0.7);">⚠️ Please enter a message</div>`;
+        return;
+      }
+
+      // Dummy spam detection
+      let result = msg.toLowerCase().includes("free") || msg.toLowerCase().includes("win")
+        ? "🚨 Spam Mail"
+        : "✅ Ham Mail";
+
+      let cssClass = result.includes("Spam") ? "spam" : "ham";
+      resultBox.innerHTML = `<div class="result ${cssClass}">
+                              <h2>${result}</h2>
+                              <div class="timer" id="timer">Clearing in 30s</div>
+                             </div>`;
+
+      // Start countdown
+      let timeLeft = 30;
+      const timerEl = document.getElementById("timer");
+
+      countdownInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Clearing in ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(countdownInterval);
+          document.getElementById("message").value = "";
+          resultBox.classList.add("fade-out");
+          setTimeout(() => { 
+            resultBox.innerHTML = ""; 
+            resultBox.classList.remove("fade-out"); 
+          }, 1000);
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
